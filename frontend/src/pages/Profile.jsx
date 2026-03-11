@@ -1,38 +1,12 @@
 /**
- * Profile — User energy profile for Rahul (solar prosumer).
+ * Profile — User energy profile for Harieshwar Reddy (solar prosumer).
  * Shows solar generation, consumption, battery status, AI recommendations.
  */
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchUserEnergy, fetchUserStats } from '../services/api'
+import AppNavbar from '../components/Navbar'
 
-function ProfileNavbar() {
-  return (
-    <nav className="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
-      <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
-          <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
-            <rect width="34" height="34" rx="8" fill="url(#prLg)" />
-            <path d="M17 7L11 20h5l-2 7 10-14h-6l3-6z" fill="white" />
-            <defs>
-              <linearGradient id="prLg" x1="0" y1="0" x2="34" y2="34">
-                <stop stopColor="#06b6d4" />
-                <stop offset="1" stopColor="#0ea5e9" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <span className="font-bold text-slate-800 text-base">
-            Energenious<span className="text-cyan-500">AI</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="text-sm text-slate-500 hover:text-slate-800">Dashboard</Link>
-          <Link to="/marketplace" className="text-sm text-slate-500 hover:text-slate-800">Marketplace</Link>
-        </div>
-      </div>
-    </nav>
-  )
-}
+
 
 function BatteryIndicator({ pct }) {
   const color = pct > 70 ? '#10b981' : pct > 30 ? '#f59e0b' : '#ef4444'
@@ -58,7 +32,7 @@ function BatteryIndicator({ pct }) {
 
 function StatCard({ label, value, unit, color = 'text-slate-800', icon }) {
   return (
-    <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+    <div className="glass-card rounded-2xl p-5">
       <div className="flex items-center gap-2 text-xs text-slate-400 mb-2 font-semibold uppercase tracking-wide">
         {icon}
         {label}
@@ -89,18 +63,25 @@ export default function Profile() {
   const e = energy?.energy ?? {}
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%)' }}>
-      <ProfileNavbar />
+    <div className="bg-dashboard min-h-screen">
+      {/* Colour-shard background decorations */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <div className="shard" style={{ top: '-10%', left: '-10%', width: '50%', height: '50%', background: '#38bdf8' }} />
+        <div className="shard" style={{ bottom: '-10%', right: '-10%', width: '45%', height: '45%', background: '#10b981' }} />
+        <div className="shard" style={{ top: '30%', right: '10%', width: '30%', height: '30%', background: '#eab308' }} />
+      </div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+      <AppNavbar />
 
       <main className="max-w-5xl mx-auto px-4 md:px-6 py-8 flex flex-col gap-6">
         {/* Profile card */}
-        <div className="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+        <div className="glass-card rounded-3xl p-6">
           <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white text-2xl font-extrabold shadow-lg">
-              R
+              H
             </div>
             <div className="flex-1">
-              <h1 className="text-xl font-bold text-slate-800">{energy?.name ?? 'Rahul'}</h1>
+              <h1 className="text-xl font-bold text-slate-800">{energy?.name ?? 'Harieshwar Reddy'}</h1>
               <p className="text-slate-400 text-sm mt-0.5">
                 Solar Prosumer · {energy?.location ?? 'Zone A'} · User ID: {energy?.user_id ?? 'U101'}
               </p>
@@ -125,9 +106,9 @@ export default function Profile() {
           {loading ? (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {[...Array(4)].map((_, i) => (
-                <div key={i} className="bg-white rounded-2xl p-5 animate-pulse">
-                  <div className="h-3 w-20 bg-slate-200 rounded mb-3" />
-                  <div className="h-7 w-16 bg-slate-200 rounded" />
+                <div key={i} className="glass-card rounded-2xl p-5 animate-pulse">
+                  <div className="h-3 w-20 bg-slate-200/60 rounded mb-3" />
+                  <div className="h-7 w-16 bg-slate-200/60 rounded" />
                 </div>
               ))}
             </div>
@@ -168,7 +149,7 @@ export default function Profile() {
         {/* Battery & optimization row */}
         <div className="grid md:grid-cols-2 gap-5">
           {/* Battery */}
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <div className="glass-card rounded-2xl p-5">
             <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Battery Status</h3>
             <BatteryIndicator pct={e.battery_charge_percent ?? 75} />
             <div className="mt-4 space-y-2">
@@ -184,7 +165,7 @@ export default function Profile() {
           </div>
 
           {/* Savings */}
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <div className="glass-card rounded-2xl p-5">
             <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Environmental Savings</h3>
             <div className="space-y-3">
               {[
@@ -202,7 +183,7 @@ export default function Profile() {
         </div>
 
         {/* AI Recommendations */}
-        <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div className="glass-card rounded-2xl p-5">
           <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">
             AI Recommendations
           </h3>
@@ -226,7 +207,7 @@ export default function Profile() {
 
         {/* 30-day stats */}
         {stats && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <div className="glass-card rounded-2xl p-5">
             <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">30-Day Summary</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {[
@@ -247,9 +228,10 @@ export default function Profile() {
         )}
       </main>
 
-      <footer className="text-center py-5 text-xs text-slate-400 border-t border-slate-100 bg-white mt-4">
+      <footer className="text-center py-5 text-xs text-slate-400 border-t border-slate-200/30 mt-4">
         © 2026 Energenious AI — Smart Energy for Every Home
       </footer>
+    </div>
     </div>
   )
 }

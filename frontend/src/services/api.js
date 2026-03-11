@@ -48,5 +48,8 @@ export const fetchUserStats = (userId = 'U101') =>
 /** Active energy marketplace listings */
 export const fetchMarketplace = () => client.get('/marketplace')
 
+/** 24-hour multi-period battery dispatch schedule with appliance recommendations */
+export const fetchSchedule = () => client.get('/optimize/schedule')
+
 /** API health check */
 export const checkHealth = () => client.get('/health')

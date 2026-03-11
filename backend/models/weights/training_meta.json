@@ -1,0 +1,25 @@
+{
+  "trained_at": "2026-03-11T15:52:41.099519Z",
+  "training_rows": 17544,
+  "metrics": {
+    "renewable": {
+      "solar_mae_kwh": 0.013,
+      "solar_r2": 0.999531,
+      "wind_mae_kwh": 0.1289,
+      "wind_r2": 0.984423
+    },
+    "demand": {
+      "demand_mae_kwh": 1.3116,
+      "demand_r2": 0.94755
+    },
+    "consumption": {
+      "class_accuracy": 0.881459,
+      "anomaly_mae": 0.1677
+    }
+  },
+  "models": {
+    "renewable": "mlp_solar.pkl + mlp_wind.pkl",
+    "demand": "mlp_demand.pkl",
+    "consumption": "gbt_consumption_clf.pkl + gbt_anomaly_reg.pkl"
+  }
+}

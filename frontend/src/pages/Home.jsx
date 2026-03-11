@@ -1,5 +1,5 @@
 ﻿import { useNavigate } from 'react-router-dom'
-import HomeNavbar from '../components/Navbar'
+import AppNavbar from '../components/Navbar'
 import Footer from '../components/Footer'
 
 /* ── SVG Icons ─────────────────────────────────────────────────────────── */
@@ -70,10 +70,10 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-slate-900">
-      <HomeNavbar />
+      <AppNavbar />
 
       {/* ── Hero ──────────────────────────────────────────────────────── */}
-      <section className="relative h-screen flex items-center overflow-hidden">
+      <section className="relative flex items-center overflow-hidden" style={{ minHeight: 'calc(100vh - 64px)' }}>
         {/* Real wind-turbine photo */}
         <div className="absolute inset-0 z-0">
           <img
@@ -84,7 +84,7 @@ export default function Home() {
           <div className="absolute inset-0 hero-gradient" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pt-20 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-8 pt-8 w-full">
           <div className="max-w-xl lg:max-w-2xl">
             <h1 className="text-5xl md:text-7xl font-bold leading-tight mb-6 text-white">
               Intelligence for a{' '}

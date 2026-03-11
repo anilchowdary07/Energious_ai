@@ -2,8 +2,8 @@
  * Marketplace — Peer-to-peer renewable energy trading board.
  */
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
 import { fetchMarketplace } from '../services/api'
+import AppNavbar from '../components/Navbar'
 
 const SOURCE_CONFIG = {
   solar: { color: '#f59e0b', bg: '#fffbeb', label: '☀ Solar' },
@@ -21,33 +21,7 @@ function Badge({ source }) {
   )
 }
 
-function MarketNavbar() {
-  return (
-    <nav className="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
-      <div className="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
-          <svg width="30" height="30" viewBox="0 0 34 34" fill="none">
-            <rect width="34" height="34" rx="8" fill="url(#mktLg)" />
-            <path d="M17 7L11 20h5l-2 7 10-14h-6l3-6z" fill="white" />
-            <defs>
-              <linearGradient id="mktLg" x1="0" y1="0" x2="34" y2="34">
-                <stop stopColor="#06b6d4" />
-                <stop offset="1" stopColor="#0ea5e9" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <span className="font-bold text-slate-800 text-base">
-            Energenious<span className="text-cyan-500">AI</span>
-          </span>
-        </Link>
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="text-sm text-slate-500 hover:text-slate-800">Dashboard</Link>
-          <Link to="/profile" className="w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-white text-sm font-bold">R</Link>
-        </div>
-      </div>
-    </nav>
-  )
-}
+
 
 export default function Marketplace() {
   const [data, setData] = useState(null)
@@ -71,8 +45,15 @@ export default function Marketplace() {
   }
 
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f0f9ff 0%, #f8fafc 100%)' }}>
-      <MarketNavbar />
+    <div className="bg-dashboard min-h-screen">
+      {/* Colour-shard background decorations */}
+      <div style={{ position: 'fixed', inset: 0, zIndex: 0, overflow: 'hidden', pointerEvents: 'none' }}>
+        <div className="shard" style={{ top: '-10%', left: '-10%', width: '50%', height: '50%', background: '#38bdf8' }} />
+        <div className="shard" style={{ bottom: '-10%', right: '-10%', width: '45%', height: '45%', background: '#10b981' }} />
+        <div className="shard" style={{ top: '30%', right: '10%', width: '30%', height: '30%', background: '#eab308' }} />
+      </div>
+      <div style={{ position: 'relative', zIndex: 1 }}>
+      <AppNavbar />
 
       <main className="max-w-7xl mx-auto px-4 md:px-6 py-8 flex flex-col gap-6">
         {/* Header */}
@@ -91,7 +72,7 @@ export default function Marketplace() {
             { label: 'Active Sellers', value: stats.active_sellers ?? '—', color: 'text-blue-600' },
             { label: 'Price Trend', value: stats.price_trend ?? 'stable', color: 'text-amber-600' },
           ].map(({ label, value, color }) => (
-            <div key={label} className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+            <div key={label} className="glass-card rounded-2xl p-4">
               <div className="text-xs text-slate-400 mb-1">{label}</div>
               <div className={`text-xl font-bold ${color}`}>{value}</div>
             </div>
@@ -107,7 +88,7 @@ export default function Marketplace() {
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                 filter === f
                   ? 'bg-cyan-500 text-white shadow-sm'
-                  : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'
+                  : 'glass-card text-slate-500 dark:text-slate-400 hover:border-sky-300 border border-slate-200/60'
               }`}
             >
               {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -119,10 +100,10 @@ export default function Marketplace() {
         {loading ? (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 animate-pulse">
-                <div className="h-4 w-24 bg-slate-200 rounded mb-3" />
-                <div className="h-8 w-32 bg-slate-200 rounded mb-2" />
-                <div className="h-3 w-full bg-slate-100 rounded mt-4" />
+              <div key={i} className="glass-card rounded-2xl p-5 animate-pulse">
+                <div className="h-4 w-24 bg-slate-200/60 rounded mb-3" />
+                <div className="h-8 w-32 bg-slate-200/60 rounded mb-2" />
+                <div className="h-3 w-full bg-slate-100/60 rounded mt-4" />
               </div>
             ))}
           </div>
@@ -133,8 +114,8 @@ export default function Marketplace() {
               return (
                 <div
                   key={listing.id}
-                  className={`bg-white rounded-2xl p-5 shadow-sm border transition-all duration-300 ${
-                    isBought ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-100 hover:shadow-md hover:border-slate-200'
+                  className={`glass-card rounded-2xl p-5 transition-all duration-300 ${
+                    isBought ? 'border-emerald-400/40 dark:border-emerald-600/30' : 'hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
@@ -204,9 +185,10 @@ export default function Marketplace() {
         )}
       </main>
 
-      <footer className="text-center py-5 text-xs text-slate-400 border-t border-slate-100 bg-white mt-6">
+      <footer className="text-center py-5 text-xs text-slate-400 border-t border-slate-200/30 mt-6">
         © 2026 Energenious AI — Decentralized Renewable Energy Trading
       </footer>
+    </div>
     </div>
   )
 }

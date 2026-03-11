@@ -1,16 +1,16 @@
 /**
- * Dashboard — Main application screen matching the design reference.
- * Light theme with gradient background.
- * Layout: AppNavbar → 4 Metric Cards → Grid Chart + Smart Side Panel → Forecasts
+ * Dashboard — Main application screen.
+ * Enhanced with animations, Schedule CTA, and improved visual hierarchy.
  */
 import { useState, useEffect, useCallback } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   Chart as ChartJS,
   CategoryScale, LinearScale, PointElement, LineElement,
   Filler, Tooltip, Legend, ArcElement,
 } from 'chart.js'
 import { Line, Doughnut } from 'react-chartjs-2'
+import AppNavbar from '../components/Navbar'
 import EnergyOverview from '../components/EnergyOverview'
 import OptimizationPanel from '../components/OptimizationPanel'
 import RenewableForecastChart from '../components/RenewableForecastChart'
@@ -22,84 +22,29 @@ import {
   fetchDemandForecast,
 } from '../services/api'
 
-const USER_AVATAR = 'https://lh3.googleusercontent.com/aida-public/AB6AXuBCJRGrhRQxlJNYAwSrBUVBqXwbft5tyYcG1p902mXtjwsIQQmv-VUms6blaV-1GsjAXrBQIRug3kzAA_lXc2aCd7S0ATdZfXZOVY8B2ib-QCr7NFXoiT0TznlZgt2mtap6qD6N_iuF_Ep-gsRQ-vKn8uuN9s3dizh2Z_8gXr_jrD60s4eUaon7GaY7MXVGl5dTwsVOFhsYFkVWdDd1i-D2Z817Ekhjlh9Z1ZcQiwV7scGEG5UGXX5Pi4mJlH1q42kErWtKxVutibY7'
-
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend, ArcElement)
 
-/* ── App Navbar ──────────────────────────────────────────────────────── */
-function AppNavbar() {
-  const navigate = useNavigate()
-  const links = [
-    { label: 'Dashboard', to: '/dashboard' },
-    { label: 'Analytics', to: '/dashboard' },
-    { label: 'Forecasts', to: '/dashboard' },
-    { label: 'Settings', to: '/profile' },
-  ]
-
-  return (
-    <nav className="flex items-center justify-between px-8 py-4 border-b border-white/40 sticky top-0 z-50 bg-white/40 backdrop-blur-md">
-      {/* Logo */}
-      <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
-        <div className="w-10 h-10 bg-sky-500 rounded-lg flex items-center justify-center shadow-lg shadow-sky-500/20">
-          <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M13 10V3L4 14h7v7l9-11h-7z" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-          </svg>
-        </div>
-        <span className="text-xl font-bold tracking-tight text-slate-900">
-          Energenious <span className="text-sky-500">AI</span>
-        </span>
-      </div>
-
-      {/* Nav links */}
-      <div className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-500">
-        {links.map(({ label, to }) => (
-          <Link
-            key={label}
-            to={to}
-            className={`hover:text-sky-500 transition-colors ${
-              label === 'Dashboard' ? 'text-sky-600' : ''
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      {/* Right actions */}
-      <div className="flex items-center gap-4">
-        <button className="p-2 rounded-full hover:bg-white/40 text-slate-500 transition-colors">
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
-          </svg>
-        </button>
-        <Link to="/profile">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-sky-400 to-emerald-400 p-0.5">
-            <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-              <img src={USER_AVATAR} alt="User Profile" className="w-full h-full object-cover" />
-            </div>
-          </div>
-        </Link>
-      </div>
-    </nav>
-  )
-}
-
 /* ── Grid Optimization Chart (main panel) ─────────────────────────────── */
-function GridOptimizationChart({ realtimeData }) {
+function GridOptimizationChart({ realtimeData, renewableData, demandData }) {
   const labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`)
 
-  // Predictive generation follows solar bell curve
-  const predicted = labels.map((_, h) => {
-    const solar = Math.max(0, Math.sin(Math.PI * (h - 6) / 14)) * 8.5
-    return +(solar + 4.2 + (Math.random() * 0.4 - 0.2)).toFixed(2)
-  })
+  // Real LSTM forecast: total generation (solar + wind) per hour
+  const predicted = renewableData?.hourly_forecast?.length
+    ? renewableData.hourly_forecast.map((h) => +(h.solar_kwh + h.wind_kwh).toFixed(2))
+    : labels.map((_, h) => {
+        const solar = Math.max(0, Math.sin(Math.PI * (h - 6) / 14)) * 8.5
+        return +(solar + 4.2).toFixed(2)
+      })
 
-  // Actual demand — dual humped
-  const actual = labels.map((_, h) => {
-    const morning = Math.exp(-((h - 9) ** 2) / 8) * 4
-    const evening = Math.exp(-((h - 19) ** 2) / 6) * 5
-    return +(8 + morning + evening + (Math.random() * 0.6 - 0.3)).toFixed(2)
-  })
+  // Real Prophet/MLP demand forecast per hour
+  const rawDemand = demandData?.hourly_forecast ?? []
+  const actual = rawDemand.length
+    ? rawDemand.map((h) => +(h.demand_kwh ?? h.grid_load_kwh ?? 0).toFixed(2))
+    : labels.map((_, h) => {
+        const morning = Math.exp(-((h - 9) ** 2) / 8) * 4
+        const evening = Math.exp(-((h - 19) ** 2) / 6) * 5
+        return +(8 + morning + evening).toFixed(2)
+      })
 
   const data = {
     labels,
@@ -168,6 +113,9 @@ function GridOptimizationChart({ realtimeData }) {
   const storage = realtimeData?.battery_storage_percent ?? 84
   const curtail = realtimeData?.curtailment_risk ?? 'Low'
   const response = realtimeData?.response_time_ms ?? 45
+  const modelLabel = renewableData?.data_source === 'Open-Meteo live weather forecast'
+    ? 'Live Open-Meteo Data'
+    : 'Simulation Mode'
 
   return (
     <div className="dashboard-card rounded-3xl p-8 flex flex-col gap-4 h-full">
@@ -175,7 +123,9 @@ function GridOptimizationChart({ realtimeData }) {
       <div className="flex items-start justify-between">
         <div>
           <h3 className="font-semibold text-slate-800 text-base">Grid Optimization Status</h3>
-          <p className="text-xs text-slate-400 mt-0.5">Real-time balancing and distribution monitoring</p>
+          <p className="text-xs text-slate-400 mt-0.5">
+            Real-time balancing · LSTM + Prophet/MLP · <span className={renewableData?.data_source ? 'text-emerald-500 font-medium' : 'text-amber-500'}>{modelLabel}</span>
+          </p>
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-xs font-semibold">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -378,7 +328,11 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Grid optimization chart — takes 8/12 */}
           <div className="lg:col-span-8 space-y-8">
-            <GridOptimizationChart realtimeData={realtimeData} />
+            <GridOptimizationChart
+              realtimeData={realtimeData}
+              renewableData={renewableData}
+              demandData={demandData}
+            />
           </div>
 
           {/* Right side panel — takes 4/12 */}
@@ -392,6 +346,71 @@ export default function Dashboard() {
         <div className="grid lg:grid-cols-2 gap-8">
           <RenewableForecastChart data={renewableData} />
           <DemandForecastChart data={demandData} />
+        </div>
+
+        {/* ── Schedule CTA Banner ────────────────────────────────────── */}
+        <div className="animate-slide-up relative overflow-hidden rounded-3xl p-8"
+          style={{
+            background: 'linear-gradient(135deg, rgba(16,185,129,0.12) 0%, rgba(56,189,248,0.10) 50%, rgba(139,92,246,0.08) 100%)',
+            border: '1px solid rgba(16,185,129,0.2)',
+          }}>
+          {/* Decorative background circles */}
+          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full opacity-20"
+            style={{ background: 'radial-gradient(circle, #10b981, transparent)' }} />
+          <div className="absolute -left-8 -bottom-8 w-40 h-40 rounded-full opacity-15"
+            style={{ background: 'radial-gradient(circle, #38bdf8, transparent)' }} />
+
+          <div className="relative flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-5">
+              {/* Battery icon */}
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-500 flex items-center justify-center shadow-xl shadow-emerald-500/30 flex-shrink-0">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="1" y="6" width="15" height="14" rx="2" />
+                  <path d="m16 6 4-4 2 2-3.5 3.5" />
+                  <path d="m8 10.86.93 2.33" />
+                  <path d="m4 15.4 1.6-1.6 1.6 1.6" />
+                  <path d="m10 17-1.6-1.6" />
+                </svg>
+              </div>
+              <div>
+                <h3 className="text-lg font-extrabold text-slate-800 mb-1">
+                  🆕 24-Hour Battery Dispatch Schedule
+                </h3>
+                <p className="text-sm text-slate-500 max-w-xl leading-relaxed">
+                  See exactly when to run your <strong className="text-slate-700">EV charger, air conditioner, washing machine, microwave</strong> — 
+                  powered by multi-period OR-Tools optimization with live Solar + Wind forecasts.
+                </p>
+              </div>
+            </div>
+
+            {/* Appliance badges preview */}
+            <div className="flex flex-col items-end gap-3 flex-shrink-0">
+              <div className="flex flex-wrap gap-2 justify-end">
+                {[
+                  { label: '🚗 EV Charge',   color: '#3b82f6' },
+                  { label: '❄️ AC',           color: '#06b6d4' },
+                  { label: '👕 Washing',       color: '#8b5cf6' },
+                  { label: '⚡ Microwave',     color: '#eab308' },
+                  { label: '🌡️ Water Heater', color: '#f97316' },
+                ].map(({ label, color }) => (
+                  <span key={label} className="text-xs font-bold px-3 py-1 rounded-full"
+                    style={{ background: `${color}18`, color, border: `1px solid ${color}30` }}>
+                    {label}
+                  </span>
+                ))}
+              </div>
+              <Link
+                to="/schedule"
+                className="flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
+                style={{ background: 'linear-gradient(135deg, #10b981, #38bdf8)', boxShadow: '0 8px 24px rgba(16,185,129,0.35)' }}
+              >
+                Open Dispatch Schedule
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </div>
+          </div>
         </div>
       </main>
 

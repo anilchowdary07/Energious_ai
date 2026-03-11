@@ -3,6 +3,7 @@ Energenious AI — FastAPI Backend
 Renewable Energy Optimization Platform powered by hybrid AI/ML
 """
 import logging
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime
 
@@ -21,10 +22,41 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+WEIGHTS_DIR = os.path.join(os.path.dirname(__file__), "models", "weights")
+
+
+def _models_trained() -> bool:
+    """Check if trained model weights exist."""
+    required = ["mlp_solar.pkl", "mlp_wind.pkl", "mlp_demand.pkl",
+                "gbt_consumption_clf.pkl", "gbt_anomaly_reg.pkl"]
+    return all(os.path.exists(os.path.join(WEIGHTS_DIR, f)) for f in required)
+
+
+def _auto_train():
+    """Train all ML models if not already trained. Runs synchronously at startup."""
+    if _models_trained():
+        logger.info("✓ Trained model weights found — ML inference active.")
+        return
+    logger.info("=" * 60)
+    logger.info("No trained weights found — starting auto-training...")
+    logger.info("Fetching 2-year historical data from Open-Meteo (free)...")
+    logger.info("=" * 60)
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(__file__))
+        from train_models import main as train_main
+        train_main()
+        logger.info("✓ Auto-training complete — all ML models are now active.")
+    except Exception as exc:
+        logger.warning(f"Auto-training failed ({exc}). API will run in simulation mode.")
+        logger.warning("To train manually: cd backend && python train_models.py")
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     logger.info("Starting Energenious AI API...")
+    # Auto-train ML models if weights missing
+    _auto_train()
     await connect_to_mongo()
     yield
     await close_mongo_connection()

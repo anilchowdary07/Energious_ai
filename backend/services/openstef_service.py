@@ -82,8 +82,11 @@ class OpenSTEFService:
         if peak_load > 90:
             risk_level = "high"
 
+        # Preserve the upstream model name (MLP/Prophet) and append grid refinement info
+        upstream_model = prophet_result.get("model", "Demand Model")
+        grid_label = " + OpenSTEF grid refinement" if OPENSTEF_AVAILABLE else " + grid simulation"
         return {
-            "model": "Prophet + OpenSTEF" + (" — simulation" if not OPENSTEF_AVAILABLE else ""),
+            "model": upstream_model + grid_label,
             "generated_at": now.isoformat() + "Z",
             "forecast_horizon_hours": 24,
             "hourly_forecast": refined,

@@ -12,9 +12,128 @@
   }
 }
 
+/* ══════════════════════════════════════════════════════════
+   GLOBAL KEYFRAME ANIMATIONS
+══════════════════════════════════════════════════════════ */
+
+/* Smooth entrance from below */
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUpFade 0.5s ease both; }
+.animate-slide-up-1 { animation: slideUpFade 0.5s 0.05s ease both; }
+.animate-slide-up-2 { animation: slideUpFade 0.5s 0.12s ease both; }
+.animate-slide-up-3 { animation: slideUpFade 0.5s 0.20s ease both; }
+.animate-slide-up-4 { animation: slideUpFade 0.5s 0.28s ease both; }
+
+/* Entrance from left */
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-30px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.animate-slide-in-left { animation: slideInLeft 0.55s ease both; }
+
+/* Scale-in pop */
+@keyframes scalePop {
+  from { opacity: 0; transform: scale(0.88); }
+  to   { opacity: 1; transform: scale(1); }
+}
+.animate-scale-pop { animation: scalePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Living glow pulse for metric values */
+@keyframes glowPulse {
+  0%, 100% { text-shadow: 0 0 8px currentColor; opacity: 1; }
+  50%       { text-shadow: 0 0 20px currentColor; opacity: 0.85; }
+}
+.animate-glow { animation: glowPulse 3s ease-in-out infinite; }
+
+/* Shimmer skeleton loader */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite;
+}
+html.dark .shimmer {
+  background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
+  background-size: 800px 100%;
+}
+
+/* Floating shard blobs */
+@keyframes floatShard {
+  0%, 100% { transform: translateY(0) scale(1); }
+  33%       { transform: translateY(-18px) scale(1.04); }
+  66%       { transform: translateY(10px) scale(0.97); }
+}
+.shard-float { animation: floatShard 14s ease-in-out infinite; }
+.shard-float-slow { animation: floatShard 20s ease-in-out infinite reverse; }
+
+/* Flow line animation for charts */
+@keyframes flowDash {
+  to { stroke-dashoffset: -20; }
+}
+
+/* Battery charging pulse */
+@keyframes batteryCharge {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+.animate-battery { animation: batteryCharge 1.2s ease-in-out infinite; }
+
+/* Spinning ring loader */
+@keyframes spinRing {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+.animate-spin-slow { animation: spinRing 3s linear infinite; }
+
+/* Fade in */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.6s ease both; }
+
+/* Ticker for live values */
+@keyframes ticker {
+  from { transform: translateY(100%); opacity: 0; }
+  to   { transform: translateY(0);   opacity: 1; }
+}
+.animate-ticker { animation: ticker 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Gradient border animation */
+@keyframes borderFlow {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.gradient-border {
+  background: linear-gradient(135deg, #38bdf8, #10b981, #eab308, #38bdf8);
+  background-size: 300% 300%;
+  animation: borderFlow 5s ease infinite;
+  padding: 1.5px;
+  border-radius: 1.25rem;
+}
+
 @layer utilities {
   .teal-text {
     background: linear-gradient(90deg, #22d3ee 0%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-text-sky {
+    background: linear-gradient(135deg, #38bdf8, #10b981);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .gradient-text-amber {
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -32,58 +151,275 @@
 
   /* Light glassmorphism — dashboard cards */
   .glass-card {
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.06), 0 1px 4px rgba(0,0,0,0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.10), 0 2px 8px rgba(0,0,0,0.06);
   }
 
   /* Metric cards on dashboard */
   .metric-card {
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.06);
     border-radius: 1rem;
     padding: 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .metric-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 48px 0 rgba(31, 38, 135, 0.12);
   }
 
   /* Larger panel cards on dashboard */
   .dashboard-card {
-    background: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
-    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.06);
     border-radius: 1.5rem;
     padding: 2rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 56px 0 rgba(31, 38, 135, 0.10);
+  }
+
+  /* Schedule page specific card */
+  .schedule-card {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 24px 0 rgba(31, 38, 135, 0.06);
+    border-radius: 1.25rem;
+    padding: 1.5rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .schedule-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 40px 0 rgba(31, 38, 135, 0.10);
+  }
+
+  /* Animated allocation bar (for OptimizationPanel) */
+  .alloc-bar {
+    height: 8px;
+    border-radius: 99px;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+  .alloc-bar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.35) 50%, transparent 100%);
+    animation: shimmer 2s infinite;
+  }
+
+  /* Live indicator dot */
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+    animation: livePing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes livePing {
+    0%   { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0.5); }
+    80%  { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0   rgba(16, 185, 129, 0); }
+  }
+
+  /* Stat number rolling animation */
+  .stat-number {
+    transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-block;
+  }
+
+  /* ── Dark-theme overrides (applied when html has class="dark") ── */
+  html.dark .glass-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  html.dark .metric-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  html.dark .dashboard-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+  }
+
+  html.dark .schedule-card {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
   }
 }
 
-/* Dashboard page background */
+/* Dashboard page background — light */
 .bg-dashboard {
-  background-color: #f8fafc;
+  background-color: #f1f5f9;
   background-image:
-    radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.15) 0%, transparent 40%),
-    radial-gradient(circle at 90% 10%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 50% 90%, rgba(234, 179, 8, 0.1)  0%, transparent 40%),
-    linear-gradient(135deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.8) 50%, rgba(255,255,255,0) 100%);
+    radial-gradient(ellipse at 0% 0%, rgba(56, 189, 248, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(234, 179, 8, 0.10) 0%, transparent 50%);
   background-attachment: fixed;
   min-height: 100vh;
+}
+
+/* Dashboard page background — dark */
+html.dark .bg-dashboard {
+  background-color: #060d1f;
+  background-image:
+    radial-gradient(ellipse at 0% 0%, rgba(56, 189, 248, 0.13) 0%, transparent 55%),
+    radial-gradient(ellipse at 100% 0%, rgba(16, 185, 129, 0.11) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 100%, rgba(234, 179, 8, 0.08) 0%, transparent 50%);
 }
 
 /* Colour-shard blur decorations behind dashboard */
 .shard {
   position: absolute;
-  filter: blur(80px);
-  opacity: 0.35;
-  border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+  filter: blur(90px);
+  opacity: 0.28;
+  border-radius: 50% 50% 60% 40% / 50% 60% 40% 50%;
   pointer-events: none;
+}
+
+html.dark .shard {
+  opacity: 0.16;
 }
 
 /* Hero gradient overlay on landing page */
 .hero-gradient {
   background: linear-gradient(to bottom, rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.88));
+}
+
+  /* ── Dark mode: broad text + inner-bg overrides for bg-dashboard pages ── */
+  html.dark .bg-dashboard h1,
+  html.dark .bg-dashboard h2,
+  html.dark .bg-dashboard h3 {
+    color: #e2e8f0;
+  }
+
+  html.dark .bg-dashboard .text-slate-800,
+  html.dark .bg-dashboard .text-slate-700 {
+    color: #cbd5e1;
+  }
+
+  html.dark .bg-dashboard .text-slate-600 {
+    color: #94a3b8;
+  }
+
+  html.dark .bg-dashboard .bg-slate-50 {
+    background-color: rgba(30, 41, 59, 0.7) !important;
+  }
+
+  html.dark .bg-dashboard [class*="bg-white/"] {
+    background-color: rgba(15, 23, 42, 0.45) !important;
+  }
+
+  html.dark .bg-dashboard .border-slate-100 {
+    border-color: rgba(51, 65, 85, 0.4) !important;
+  }
+
+  html.dark .bg-dashboard .border-slate-200 {
+    border-color: rgba(51, 65, 85, 0.5) !important;
+  }
+
+  html.dark .bg-dashboard [class*="from-cyan-50"] {
+    background-image: linear-gradient(to right, rgba(8, 145, 178, 0.12), rgba(37, 99, 235, 0.10)) !important;
+    border-color: rgba(8, 145, 178, 0.2) !important;
+  }
+
+/* ── Hour column highlight on schedule page ─────────────────────────────── */
+.hour-col {
+  transition: background 0.2s ease, transform 0.2s ease;
+  border-radius: 8px;
+}
+.hour-col:hover {
+  background: rgba(56, 189, 248, 0.08);
+  transform: scaleY(1.02);
+}
+.hour-col.flex-window {
+  background: linear-gradient(180deg, rgba(16,185,129,0.06) 0%, rgba(56,189,248,0.04) 100%);
+  border-top: 2px solid rgba(16,185,129,0.35);
+}
+
+/* Appliance badge */
+.appliance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+  transition: transform 0.15s ease;
+  animation: slideUpFade 0.4s ease both;
+}
+.appliance-badge:hover { transform: scale(1.06); }
+
+/* Power flow node animation */
+@keyframes flowNode {
+  0%   { transform: scale(1);    box-shadow: 0 0 0   0 currentColor; }
+  50%  { transform: scale(1.08); box-shadow: 0 0 16px 4px currentColor; }
+  100% { transform: scale(1);    box-shadow: 0 0 0   0 currentColor; }
+}
+.flow-node { animation: flowNode 2.5s ease-in-out infinite; }
+
+/* SOC progress bar */
+.soc-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #10b981, #38bdf8);
+  transition: width 1s ease;
+  position: relative;
+  overflow: hidden;
+}
+.soc-bar::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+  animation: shimmer 1.8s 0.5s infinite;
+}
+
+/* Chart tooltip enhanced */
+.chart-tooltip {
+  background: rgba(15, 23, 42, 0.95) !important;
+  border: 1px solid rgba(56, 189, 248, 0.3) !important;
+  border-radius: 12px !important;
+  padding: 12px 16px !important;
+  backdrop-filter: blur(12px) !important;
+}
+
+/* Feature card on home page — enhanced hover */
+.glass-dark {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.glass-dark:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56, 189, 248, 0.2) !important;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.25);
 }
