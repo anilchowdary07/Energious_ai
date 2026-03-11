@@ -1,0 +1,9 @@
+# Machine Learning dependencies
+# Install separately after core requirements
+# pip install -r requirements-ml.txt
+
+tensorflow==2.15.0
+prophet==1.1.5
+xgboost==2.0.3
+ortools==9.8.3296
+openstef==3.4.6
